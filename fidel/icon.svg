@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="110" fill="#fff8ec"/>
+  <rect x="56" y="400" width="133" height="40" rx="12" fill="#2fa36b"/>
+  <rect x="189" y="400" width="134" height="40" fill="#ffc93c"/>
+  <rect x="323" y="400" width="133" height="40" rx="12" fill="#ef5350"/>
+  <!-- the letter ሀ drawn as strokes so it renders without an Ethiopic font -->
+  <path d="M150 340 V150 Q150 110 190 110 H322 Q362 110 362 150 V340" fill="none" stroke="#2f2a4a" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

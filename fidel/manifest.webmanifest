@@ -1,0 +1,11 @@
+{
+  "name": "Fidel Fun · ፊደል",
+  "short_name": "ፊደል",
+  "description": "Learn the Ge'ez / Amharic alphabet (Fidel): see it, hear it, play and write.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fff8ec",
+  "theme_color": "#2fa36b",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

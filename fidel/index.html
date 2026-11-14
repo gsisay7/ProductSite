@@ -1,0 +1,744 @@
+<!doctype html>
+<html lang="am">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#2fa36b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Fidel Fun · ፊደል</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #fff8ec; --ink: #2f2a4a; --muted: #857c9e; --card: #fff;
+    --shadow: 0 6px 0 rgba(47,42,74,.15); --radius: 28px;
+    --green: #2fa36b; --yellow: #ffc93c; --red: #ef5350; --purple: #7c5cff;
+    --fidel: "Noto Sans Ethiopic", "Abyssinica SIL", "Nyala", "Kefa", "Ethiopia Jiret", sans-serif;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: ui-rounded, "Comic Sans MS", "Chalkboard SE", system-ui, var(--fidel), sans-serif;
+    user-select: none; -webkit-user-select: none; touch-action: manipulation; overflow-x: hidden;
+  }
+  .f { font-family: var(--fidel); font-weight: 700; }
+  button {
+    font: inherit; color: inherit; border: 0; cursor: pointer; background: var(--card);
+    border-radius: var(--radius); box-shadow: var(--shadow); transition: transform .08s ease;
+  }
+  button:active { transform: translateY(4px) scale(.98); box-shadow: 0 2px 0 rgba(47,42,74,.15); }
+  button:focus-visible { outline: 5px solid var(--purple); outline-offset: 3px; }
+  button:disabled { opacity: .4; }
+
+  .screen { display: none; min-height: 100vh; min-height: 100dvh; padding: 16px; padding-top: max(16px, env(safe-area-inset-top)); flex-direction: column; }
+  .screen.active { display: flex; }
+  .bar { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+  .bar h1 { flex: 1; margin: 0; font-size: clamp(26px, 6vw, 42px); text-align: center; }
+  .icon-btn { width: 64px; height: 64px; font-size: 30px; flex: none; display: grid; place-items: center; padding: 0; }
+  .stars { font-size: 24px; font-weight: bold; background: #fff3c4; border-radius: 999px; padding: 8px 16px; box-shadow: var(--shadow); white-space: nowrap; }
+
+  /* flag stripe */
+  .stripe { height: 10px; border-radius: 6px; background: linear-gradient(90deg, var(--green) 33%, var(--yellow) 33% 66%, var(--red) 66%); max-width: 420px; width: 80%; margin: 0 auto 12px; }
+
+  /* Home */
+  .home-title { text-align: center; margin: 4px 0 4px; font-size: clamp(56px, 16vw, 110px); line-height: 1.1; }
+  .home-title .f span:nth-child(1) { color: var(--green); } .home-title .f span:nth-child(2) { color: #e0a800; } .home-title .f span:nth-child(3) { color: var(--red); }
+  .home-sub { text-align: center; font-size: clamp(20px, 5vw, 28px); margin: 0 0 8px; color: var(--muted); }
+  .age-pick { display: flex; justify-content: center; gap: 12px; margin: 10px 0 20px; flex-wrap: wrap; }
+  .age-pick button { padding: 12px 22px; font-size: 21px; border: 4px solid transparent; }
+  .age-pick button[aria-pressed="true"] { border-color: var(--purple); background: #efe9ff; }
+  .grid-home { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 18px; max-width: 820px; width: 100%; margin: 0 auto; }
+  .act { aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: clamp(22px, 4.5vw, 28px); font-weight: bold; color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.15); }
+  .act .big-f { font-size: clamp(60px, 15vw, 92px); line-height: 1; text-shadow: none; }
+  .act small { font-size: .7em; opacity: .9; }
+  .parent-row { display: flex; justify-content: center; margin-top: 22px; }
+  .hold-btn { padding: 12px 20px; font-size: 17px; position: relative; overflow: hidden; font-family: system-ui, sans-serif; }
+  .hold-btn .fill { position: absolute; inset: 0; background: #d9f7e6; transform: scaleX(0); transform-origin: left; z-index: 0; }
+  .hold-btn.holding .fill { transform: scaleX(1); transition: transform 1.6s linear; }
+  .hold-btn span { position: relative; }
+  .note { text-align: center; color: var(--muted); font-size: 15px; margin-top: auto; padding-top: 20px; font-family: system-ui, sans-serif; line-height: 1.5; }
+
+  /* Letter grid */
+  .grid-letters { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 12px; max-width: 900px; width: 100%; margin: 0 auto; }
+  .tile { aspect-ratio: 1; display: grid; place-items: center; font-size: clamp(44px, 11vw, 60px); padding: 0; position: relative; }
+  .tile .dot { position: absolute; top: 8px; right: 10px; width: 10px; height: 10px; border-radius: 50%; background: var(--green); }
+
+  /* Family screen */
+  .fam-main { text-align: center; }
+  .fam-big { font-size: clamp(130px, 38vw, 230px); line-height: 1.05; display: inline-block; }
+  .fam-big.bounce { animation: pop .35s cubic-bezier(.2,1.6,.4,1); }
+  .fam-roman { font-size: 26px; color: var(--muted); font-family: system-ui, sans-serif; min-height: 32px; }
+  .fam-word { display: inline-flex; align-items: center; gap: 12px; padding: 10px 22px; margin: 10px 0 4px; font-size: clamp(28px, 7vw, 40px); }
+  .fam-word .emo { font-size: 1.4em; }
+  .forms { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: clamp(4px, 1.5vw, 8px); max-width: 760px; width: 100%; margin: 14px auto; }
+  .form { aspect-ratio: 1; font-size: clamp(22px, 7vw, 56px); padding: 0; display: grid; place-items: center; border: 3px solid transparent; border-radius: clamp(12px, 3vw, 28px); min-width: 0; }
+  .form.lit { border-color: var(--yellow); background: #fff6d6; transform: scale(1.08); }
+  .form.sel { border-color: var(--purple); }
+  .fam-ctrl { display: flex; gap: 12px; justify-content: center; align-items: center; flex-wrap: wrap; }
+  .fam-ctrl .sing { padding: 14px 28px; font-size: 26px; background: var(--green); color: #fff; }
+
+  /* Quiz */
+  .tabs { display: flex; gap: 12px; justify-content: center; margin-bottom: 14px; flex-wrap: wrap; }
+  .tabs button { padding: 12px 22px; font-size: 22px; border: 4px solid transparent; }
+  .tabs button[aria-selected="true"] { border-color: var(--purple); background: #efe9ff; }
+  .prompt { text-align: center; margin-bottom: 16px; min-height: 120px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .target { font-size: clamp(90px, 26vw, 150px); line-height: 1; background: #fff; border-radius: 32px; padding: 10px 36px; box-shadow: var(--shadow); border: 5px dashed var(--yellow); }
+  .listen-btn { width: 130px; height: 130px; font-size: 64px; border-radius: 50%; background: var(--yellow); }
+  .choices { display: grid; gap: 16px; max-width: 720px; width: 100%; margin: 0 auto; grid-template-columns: repeat(2, 1fr); }
+  .choice { aspect-ratio: 1.15; display: grid; place-items: center; font-size: clamp(64px, 18vw, 110px); padding: 0; }
+  .choice.right { background: #d9f7e6; animation: pop .4s; }
+  .choice.wrong { animation: wobble .45s; opacity: .4; }
+  .encourage { text-align: center; font-size: 30px; min-height: 44px; margin-top: 12px; color: var(--green); font-weight: bold; }
+  .empty { text-align: center; font-size: 20px; max-width: 520px; margin: 20px auto; line-height: 1.5; font-family: system-ui, sans-serif; background: #fff; padding: 20px; border-radius: 20px; box-shadow: var(--shadow); }
+
+  /* Trace */
+  .trace-wrap { position: relative; margin: 0 auto; background: #fff; border-radius: 32px; box-shadow: var(--shadow); touch-action: none; }
+  .trace-wrap canvas { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 32px; touch-action: none; }
+  .trace-ctrl { display: flex; gap: 12px; justify-content: center; margin-top: 16px; }
+  .colors { display: flex; gap: 10px; justify-content: center; margin-top: 12px; }
+  .colors button { width: 46px; height: 46px; border-radius: 50%; padding: 0; border: 4px solid #fff; }
+  .colors button[aria-pressed="true"] { border-color: var(--ink); }
+
+  /* Parent */
+  #parent { font-family: system-ui, sans-serif; }
+  .p-card { background: #fff; border-radius: 20px; box-shadow: var(--shadow); padding: 16px; max-width: 900px; width: 100%; margin: 0 auto 16px; }
+  .p-card h2 { margin: 0 0 8px; font-size: 20px; }
+  .p-card p { margin: 6px 0; line-height: 1.5; color: #4a4466; }
+  .rec-panel { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; position: sticky; top: 8px; z-index: 5; }
+  .rec-char { font-size: 72px; min-width: 110px; text-align: center; line-height: 1; }
+  .rec-panel button { padding: 12px 18px; font-size: 18px; }
+  .rec-btn.on { background: var(--red); color: #fff; animation: pulse 1s infinite; }
+  .p-fam { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; margin-bottom: 6px; }
+  .p-cell { aspect-ratio: 1; font-size: clamp(18px, 4.5vw, 30px); padding: 0; border-radius: 12px; box-shadow: 0 3px 0 rgba(47,42,74,.12); position: relative; border: 3px solid transparent; }
+  .p-cell.has { background: #d9f7e6; }
+  .p-cell.sel { border-color: var(--purple); }
+  .p-cell.word { font-size: clamp(14px, 3vw, 20px); }
+  .p-cell.empty-w { visibility: hidden; }
+  .progress { height: 12px; background: #eee; border-radius: 6px; overflow: hidden; margin: 8px 0; }
+  .progress div { height: 100%; background: var(--green); width: 0; transition: width .3s; }
+  .p-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  .p-actions button, .p-actions label { padding: 10px 16px; font-size: 16px; border-radius: 14px; background: #fff; box-shadow: var(--shadow); cursor: pointer; }
+
+  /* Celebrate */
+  .confetti { position: fixed; top: -20px; width: 14px; height: 18px; z-index: 20; pointer-events: none; animation: fall 1.6s ease-in forwards; border-radius: 3px; }
+  .party { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; flex-direction: column; z-index: 15; background: rgba(255,248,236,.94); font-size: clamp(40px, 10vw, 70px); text-align: center; }
+  .party.show { display: flex; }
+  .party .trophy { font-size: clamp(110px, 30vw, 180px); animation: pop .5s cubic-bezier(.2,1.6,.4,1); }
+
+  @keyframes pop { 0% { transform: scale(.5); } 100% { transform: scale(1); } }
+  @keyframes wobble { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-12px); } 40% { transform: translateX(12px); } 60% { transform: translateX(-8px); } 80% { transform: translateX(8px); } }
+  @keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
+  @keyframes pulse { 50% { opacity: .7; } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .confetti { display: none; } }
+  @media (min-width: 700px) { .choices.n4 { grid-template-columns: repeat(4, 1fr); } .choice { aspect-ratio: 1; } }
+</style>
+</head>
+<body>
+
+<!-- ============ HOME ============ -->
+<section class="screen active" id="home">
+  <div class="bar">
+    <button class="icon-btn" id="muteBtn" aria-label="Sound on">🔊</button>
+    <div style="flex:1"></div>
+    <div class="stars">⭐ <span class="starCount">0</span></div>
+  </div>
+  <div class="home-title"><span class="f"><span>ፊ</span><span>ደ</span><span>ል</span></span></div>
+  <div class="stripe"></div>
+  <p class="home-sub">Fidel Fun</p>
+  <div class="age-pick" role="group" aria-label="Level">
+    <button data-age="little" aria-pressed="true">🐣 Little (2–3)</button>
+    <button data-age="big" aria-pressed="false">🦁 Big (4–6)</button>
+  </div>
+  <div class="grid-home">
+    <button class="act" data-go="letters" style="background:var(--green)"><span class="big-f f">ሀ</span>ፊደል<small>Learn</small></button>
+    <button class="act" data-go="quiz" style="background:#e0a800"><span class="big-f">⭐</span>ጨዋታ<small>Play</small></button>
+    <button class="act" data-go="trace" style="background:var(--red)"><span class="big-f">✏️</span>ጻፍ<small>Write</small></button>
+  </div>
+  <div class="parent-row">
+    <button class="hold-btn" id="parentBtn"><div class="fill"></div><span>🔒 Grown-ups: press and hold</span></button>
+  </div>
+  <p class="note" id="homeNote"></p>
+</section>
+
+<!-- ============ LETTER GRID ============ -->
+<section class="screen" id="letters">
+  <div class="bar">
+    <button class="icon-btn" data-home aria-label="Home">🏠</button>
+    <h1 class="f">ፊደል</h1>
+    <div class="stars">⭐ <span class="starCount">0</span></div>
+  </div>
+  <div class="grid-letters" id="letterGrid"></div>
+</section>
+
+<!-- ============ FAMILY ============ -->
+<section class="screen" id="family">
+  <div class="bar">
+    <button class="icon-btn" id="famBack" aria-label="Back">⬅️</button>
+    <h1></h1>
+    <button class="icon-btn" data-home aria-label="Home">🏠</button>
+  </div>
+  <div class="fam-main">
+    <div class="fam-big f" id="famBig">ሀ</div>
+    <div class="fam-roman" id="famRoman"></div>
+    <div id="famWordWrap"></div>
+  </div>
+  <div class="forms" id="forms"></div>
+  <div class="fam-ctrl">
+    <button class="icon-btn" id="famPrev" aria-label="Previous letter">◀️</button>
+    <button class="sing" id="singBtn">🎵 Sing</button>
+    <button class="icon-btn" id="famNext" aria-label="Next letter">▶️</button>
+  </div>
+</section>
+
+<!-- ============ QUIZ ============ -->
+<section class="screen" id="quiz">
+  <div class="bar">
+    <button class="icon-btn" data-home aria-label="Home">🏠</button>
+    <h1 class="f">ጨዋታ</h1>
+    <div class="stars">⭐ <span class="starCount">0</span></div>
+  </div>
+  <div class="tabs" role="tablist">
+    <button role="tab" id="modeSame" aria-selected="true">👀 Find the same</button>
+    <button role="tab" id="modeListen" aria-selected="false">👂 Listen &amp; find</button>
+  </div>
+  <div id="quizBody">
+    <div class="prompt" id="prompt"></div>
+    <div class="choices" id="choices"></div>
+    <div class="encourage" id="encourage" aria-live="polite"></div>
+  </div>
+  <div class="empty" id="quizEmpty" hidden></div>
+</section>
+
+<!-- ============ TRACE ============ -->
+<section class="screen" id="trace">
+  <div class="bar">
+    <button class="icon-btn" data-home aria-label="Home">🏠</button>
+    <h1 class="f">ጻፍ</h1>
+    <button class="icon-btn" id="traceSay" aria-label="Hear it">🔊</button>
+  </div>
+  <div class="trace-wrap" id="traceWrap"><canvas id="guide"></canvas><canvas id="ink"></canvas></div>
+  <div class="colors" id="inkColors"></div>
+  <div class="trace-ctrl">
+    <button class="icon-btn" id="tracePrev" aria-label="Previous">◀️</button>
+    <button class="icon-btn" id="traceClear" aria-label="Clear">🧽</button>
+    <button class="icon-btn" id="traceDone" aria-label="Done">⭐</button>
+    <button class="icon-btn" id="traceNext" aria-label="Next">▶️</button>
+  </div>
+</section>
+
+<!-- ============ PARENT ============ -->
+<section class="screen" id="parent">
+  <div class="bar">
+    <button class="icon-btn" data-home aria-label="Home">🏠</button>
+    <h1 style="font-family:system-ui;font-size:26px">Grown-ups · record your voice</h1>
+  </div>
+  <div class="p-card">
+    <h2>Why record?</h2>
+    <p>Most phones and tablets have no Amharic voice, so the app can't say the letters by itself. Your voice is the best teacher: tap a letter below, tap <b>🎙 Record</b>, and say it. Recording stops on its own after 2.5 seconds, plays back, and moves to the next letter.</p>
+    <p><b>Tip:</b> do the first column (ሀ ለ ሐ መ …) first. That's all the Little level needs. Then add the full families for Big.</p>
+    <p id="voiceStatus"></p>
+    <div class="progress"><div id="progBar"></div></div>
+    <p id="progText"></p>
+  </div>
+  <div class="p-card rec-panel">
+    <div class="rec-char f" id="recChar">ሀ</div>
+    <button class="rec-btn" id="recBtn">🎙 Record</button>
+    <button id="recPlay">▶ Play</button>
+    <button id="recDel">🗑 Delete</button>
+    <button id="recNext">Next ➡</button>
+    <span id="recMsg" style="color:var(--muted)"></span>
+  </div>
+  <div class="p-card"><div id="pGrid"></div></div>
+  <div class="p-card">
+    <h2>Back up your recordings</h2>
+    <p>Recordings are stored only in this browser on this device. Clearing the browser's data deletes them. Save a backup file, then restore it here or on another device.</p>
+    <div class="p-actions">
+      <button id="exportBtn">💾 Save backup</button>
+      <label>📂 Restore backup<input type="file" id="importFile" accept="application/json,.json" hidden></label>
+      <button id="resetStars">⭐ Reset stars</button>
+    </div>
+    <p id="backupMsg"></p>
+  </div>
+</section>
+
+<div class="party" id="party"><div class="trophy">🏆</div><div class="f">ጎበዝ!</div></div>
+
+<script>
+(() => {
+"use strict";
+const $ = s => document.querySelector(s);
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pick = a => a[Math.floor(Math.random() * a.length)];
+
+/* ================= Fidel data ================= */
+// The 34 Amharic letter families in traditional order. Their 7 forms (orders) are consecutive in Unicode.
+const BASES = "ሀ ለ ሐ መ ሠ ረ ሰ ሸ ቀ በ ቨ ተ ቸ ኀ ነ ኘ አ ከ ኸ ወ ዐ ዘ ዠ የ ደ ጀ ገ ጠ ጨ ጰ ጸ ፀ ፈ ፐ".split(" ");
+const ROOTS = ["h","l","h","m","s","r","s","sh","q","b","v","t","ch","h","n","ny","","k","h","w","","z","zh","y","d","j","g","t'","ch'","p'","ts'","ts'","f","p"];
+const VOWELS = ["ä","u","i","a","é","ə","o"];
+// Letters that sound the same in Amharic. "Listen & find" never offers two of them together, which would be unfair.
+const SOUND_GROUP = { "ሀ":"h","ሐ":"h","ኀ":"h","ኸ":"h","ሰ":"s","ሠ":"s","አ":"a","ዐ":"a","ጸ":"ts","ፀ":"ts" };
+// One picture word per family. Families with no good kid-friendly word are left out (null).
+// ✏️ Edit freely: these are the words your kids will hear and see.
+const WORDS = {
+  "ለ": ["ሎሚ","🍋"], "ሐ": ["ሐብሐብ","🍉"], "መ": ["መኪና","🚗"], "ረ": ["ሩዝ","🍚"], "ሰ": ["ሰዓት","⏰"],
+  "ሸ": ["ሸሚዝ","👕"], "ቀ": ["ቀጭኔ","🦒"], "በ": ["በግ","🐑"], "ተ": ["ቲማቲም","🍅"], "ቸ": ["ቸኮሌት","🍫"],
+  "ነ": ["ነብር","🐆"], "አ": ["አንበሳ","🦁"], "ከ": ["ኮከብ","⭐"], "ወ": ["ወፍ","🐦"], "ዐ": ["ዓሣ","🐟"],
+  "ዘ": ["ዝሆን","🐘"], "ደ": ["ዶሮ","🐔"], "ጀ": ["ጀልባ","⛵"], "ገ": ["ጉማሬ","🦛"], "ጠ": ["ጦጣ","🐒"],
+  "ጨ": ["ጨረቃ","🌙"], "ጸ": ["ጽጌረዳ","🌹"], "ፀ": ["ፀሐይ","☀️"], "ፈ": ["ፈረስ","🐎"], "ፐ": ["ፖም","🍎"]
+};
+const FAMS = BASES.map((b, i) => {
+  const c = b.codePointAt(0);
+  const forms = Array.from({ length: 7 }, (_, k) => String.fromCodePoint(c + k));
+  const w = WORDS[b];
+  return { i, base: b, forms, root: ROOTS[i], group: SOUND_GROUP[b] || b, word: w ? w[0] : null, emoji: w ? w[1] : null };
+});
+const ALL = FAMS.flatMap(f => f.forms.map((ch, o) => ({ ch, fam: f, o })));
+const BY_CH = Object.fromEntries(ALL.map(x => [x.ch, x]));
+const roman = x => (x.fam.root + (x.o === 5 && x.fam.root ? "ə" : VOWELS[x.o])) || VOWELS[x.o];
+// Two characters that are pronounced the same, e.g. ሀ / ሃ / ሐ, or ሰ / ሠ.
+const soundKey = x => {
+  const g = x.fam.group;
+  const o = (g === "h" || g === "a") && x.o === 3 ? 0 : x.o; // ሀ = ሃ and አ = ኣ in speech
+  return g + o;
+};
+
+/* ================= State & storage ================= */
+const store = {
+  get(k, d) { try { const v = localStorage.getItem("fd_" + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem("fd_" + k, JSON.stringify(v)); } catch {} }
+};
+const state = { age: store.get("age", "little"), muted: store.get("muted", false), stars: store.get("stars", 0) };
+const big = () => state.age === "big";
+
+// Recordings live in IndexedDB as Blobs, keyed by the character (or "w:" + base for a family's word).
+const recs = new Map();
+const urls = new Map();
+let dbp = null;
+function db() {
+  if (dbp) return dbp;
+  dbp = new Promise((res, rej) => {
+    try {
+      const r = indexedDB.open("fidel-fun", 1);
+      r.onupgradeneeded = () => r.result.createObjectStore("rec");
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => rej(r.error);
+    } catch (e) { rej(e); }
+  });
+  return dbp;
+}
+async function loadRecs() {
+  try {
+    const d = await db();
+    await new Promise((res) => {
+      const tx = d.transaction("rec", "readonly"), st = tx.objectStore("rec");
+      const req = st.openCursor();
+      req.onsuccess = () => { const c = req.result; if (c) { recs.set(c.key, c.value); c.continue(); } else res(); };
+      req.onerror = () => res();
+    });
+  } catch {}
+}
+async function saveRec(key, blob) {
+  recs.set(key, blob); dropUrl(key);
+  try { const d = await db(); d.transaction("rec", "readwrite").objectStore("rec").put(blob, key); } catch {}
+}
+async function delRec(key) {
+  recs.delete(key); dropUrl(key);
+  try { const d = await db(); d.transaction("rec", "readwrite").objectStore("rec").delete(key); } catch {}
+}
+function dropUrl(k) { if (urls.has(k)) { URL.revokeObjectURL(urls.get(k)); urls.delete(k); } }
+function urlFor(k) { if (!urls.has(k)) urls.set(k, URL.createObjectURL(recs.get(k))); return urls.get(k); }
+
+/* ================= Sound ================= */
+let amVoice = null, enVoice = null;
+function pickVoices() {
+  if (!("speechSynthesis" in window)) return;
+  const vs = speechSynthesis.getVoices();
+  amVoice = vs.find(v => /^am/i.test(v.lang)) || null;
+  enVoice = vs.find(v => /^en/i.test(v.lang)) || null;
+  renderVoiceStatus();
+}
+if ("speechSynthesis" in window) { pickVoices(); speechSynthesis.onvoiceschanged = pickVoices; }
+
+const hasAudio = key => recs.has(key) || !!amVoice;
+let curAudio = null;
+function stopAudio() {
+  if (curAudio) { try { curAudio.pause(); } catch {} curAudio = null; }
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+}
+// Play a recording if there is one, otherwise an Amharic computer voice if the device has one.
+// Resolves when finished. With no sound available it resolves at once with false.
+function play(key, text = key) {
+  if (state.muted) return Promise.resolve(false);
+  stopAudio();
+  if (recs.has(key)) {
+    const a = new Audio(urlFor(key)); curAudio = a;
+    return new Promise(r => {
+      const done = () => r(true);
+      a.onended = done; a.onerror = done; setTimeout(done, 4000);
+      a.play().catch(done);
+    });
+  }
+  if (amVoice) {
+    const u = new SpeechSynthesisUtterance(text);
+    u.voice = amVoice; u.lang = amVoice.lang; u.rate = 0.75;
+    return new Promise(r => { u.onend = () => r(true); u.onerror = () => r(true); setTimeout(() => r(true), 3000); speechSynthesis.speak(u); });
+  }
+  return Promise.resolve(false);
+}
+
+let actx = null;
+function tone(freqs, dur = 0.12, type = "sine") {
+  if (state.muted) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === "suspended") actx.resume();
+    freqs.forEach((f, i) => {
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = type; o.frequency.value = f;
+      const t = actx.currentTime + i * dur;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.25, t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur * 1.6);
+      o.connect(g).connect(actx.destination); o.start(t); o.stop(t + dur * 1.8);
+    });
+  } catch {}
+}
+const sfx = { tap: () => tone([660], .06, "triangle"), yay: () => tone([523, 659, 784, 1047], .11), oops: () => tone([330, 262], .12, "triangle"), ding: () => tone([880], .05, "triangle") };
+
+/* ================= Shared UI ================= */
+function show(id) {
+  stopAudio(); singToken++; quizToken++;
+  document.querySelectorAll(".screen").forEach(s => s.classList.toggle("active", s.id === id));
+  window.scrollTo(0, 0);
+  if (id !== "parent") releaseMic();
+}
+function renderStars() { document.querySelectorAll(".starCount").forEach(e => e.textContent = state.stars); }
+function addStar() { state.stars++; store.set("stars", state.stars); renderStars(); }
+function confetti(n = 36) {
+  const colors = ["#2fa36b", "#ffc93c", "#ef5350", "#4dabf7", "#9b5de5"];
+  for (let i = 0; i < n; i++) {
+    const c = document.createElement("div"); c.className = "confetti";
+    c.style.left = Math.random() * 100 + "vw"; c.style.background = pick(colors);
+    c.style.animationDelay = Math.random() * .3 + "s"; c.style.animationDuration = 1.2 + Math.random() * .8 + "s";
+    document.body.appendChild(c); setTimeout(() => c.remove(), 2400);
+  }
+}
+async function party() {
+  $("#party").classList.add("show"); confetti(70); sfx.yay();
+  await wait(2200); $("#party").classList.remove("show");
+}
+document.querySelectorAll("[data-home]").forEach(b => b.addEventListener("click", () => { sfx.tap(); show("home"); renderHome(); }));
+
+/* ================= Home ================= */
+function renderHome() {
+  document.querySelectorAll(".age-pick button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.age === state.age)));
+  const n = ALL.filter(x => recs.has(x.ch)).length;
+  $("#homeNote").innerHTML = amVoice || n
+    ? `Sound: ${n ? `${n} of your recordings` : ""}${n && amVoice ? " + " : ""}${amVoice ? "Amharic voice on this device" : ""}.`
+    : `No sound yet: this device has no Amharic voice. Press and hold the 🔒 button above to record your own voice for each letter.`;
+}
+document.querySelector(".age-pick").addEventListener("click", e => {
+  const b = e.target.closest("[data-age]"); if (!b) return;
+  state.age = b.dataset.age; store.set("age", state.age); sfx.tap(); renderHome();
+});
+$("#muteBtn").addEventListener("click", () => {
+  state.muted = !state.muted; store.set("muted", state.muted); if (state.muted) stopAudio(); updateMute(); sfx.tap();
+});
+function updateMute() { $("#muteBtn").textContent = state.muted ? "🔇" : "🔊"; $("#muteBtn").setAttribute("aria-label", state.muted ? "Sound off" : "Sound on"); }
+document.querySelector(".grid-home").addEventListener("click", e => {
+  const b = e.target.closest("[data-go]"); if (!b) return;
+  sfx.tap();
+  ({ letters: openLetters, quiz: openQuiz, trace: openTrace })[b.dataset.go]();
+});
+// Press-and-hold gate so toddlers don't wander into the recording screen.
+(() => {
+  const btn = $("#parentBtn"); let t = null;
+  const start = e => { e.preventDefault(); btn.classList.add("holding"); t = setTimeout(() => { btn.classList.remove("holding"); openParent(); }, 1600); };
+  const cancel = () => { btn.classList.remove("holding"); clearTimeout(t); };
+  btn.addEventListener("pointerdown", start);
+  ["pointerup", "pointerleave", "pointercancel"].forEach(ev => btn.addEventListener(ev, cancel));
+  btn.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") openParent(); });
+})();
+
+/* ================= Learn: grid → family ================= */
+function openLetters() {
+  $("#letterGrid").innerHTML = FAMS.map(f =>
+    `<button class="tile f" data-i="${f.i}" aria-label="${f.base}">${f.base}</button>`).join("");
+  show("letters");
+}
+$("#letterGrid").addEventListener("click", e => {
+  const b = e.target.closest("[data-i]"); if (!b) return; sfx.tap(); openFamily(+b.dataset.i);
+});
+
+let famIdx = 0, formIdx = 0, singToken = 0;
+function openFamily(i) {
+  famIdx = (i + FAMS.length) % FAMS.length; formIdx = 0;
+  const f = FAMS[famIdx];
+  $("#forms").innerHTML = f.forms.map((ch, o) => `<button class="form f" data-o="${o}" aria-label="${ch}">${ch}</button>`).join("");
+  $("#famWordWrap").innerHTML = f.word ? `<button class="fam-word" id="famWord"><span class="emo">${f.emoji}</span><span class="f">${f.word}</span></button>` : "";
+  if (f.word) $("#famWord").onclick = () => { sfx.tap(); play("w:" + f.base, f.word); };
+  if (!document.getElementById("family").classList.contains("active")) show("family");
+  selectForm(0, true);
+}
+function selectForm(o, speak) {
+  formIdx = o;
+  const f = FAMS[famIdx], ch = f.forms[o];
+  const big = $("#famBig"); big.textContent = ch; big.classList.remove("bounce"); void big.offsetWidth; big.classList.add("bounce");
+  $("#famRoman").textContent = roman(BY_CH[ch]);
+  document.querySelectorAll("#forms .form").forEach((b, k) => b.classList.toggle("sel", k === o));
+  if (speak) play(ch);
+}
+$("#forms").addEventListener("click", e => {
+  const b = e.target.closest("[data-o]"); if (!b) return; singToken++; sfx.tap(); selectForm(+b.dataset.o, true);
+});
+$("#famPrev").addEventListener("click", () => { sfx.tap(); singToken++; openFamily(famIdx - 1); });
+$("#famNext").addEventListener("click", () => { sfx.tap(); singToken++; openFamily(famIdx + 1); });
+$("#famBack").addEventListener("click", () => { sfx.tap(); openLetters(); });
+// "Sing" the family the traditional way: ሀ ሁ ሂ ሃ ሄ ህ ሆ
+$("#singBtn").addEventListener("click", async () => {
+  const my = ++singToken; const f = FAMS[famIdx];
+  const btns = [...document.querySelectorAll("#forms .form")];
+  for (let o = 0; o < 7; o++) {
+    if (my !== singToken) return;
+    btns.forEach((b, k) => b.classList.toggle("lit", k === o));
+    selectForm(o, false);
+    const t0 = Date.now();
+    const had = await play(f.forms[o]);
+    if (!had) sfx.ding();
+    const rest = 650 - (Date.now() - t0);
+    await wait(Math.max(rest, 120));
+  }
+  if (my === singToken) { btns.forEach(b => b.classList.remove("lit")); selectForm(0, false); sfx.yay(); }
+});
+
+/* ================= Play (quiz) ================= */
+let mode = "same", quizToken = 0, cur = null, locked = false, streak = 0, lastCh = null;
+function quizPool() {
+  const pool = big() ? ALL : ALL.filter(x => x.o === 0);
+  return mode === "listen" ? pool.filter(x => hasAudio(x.ch)) : pool;
+}
+function openQuiz() { show("quiz"); setMode(mode); }
+function setMode(m) {
+  mode = m; streak = 0;
+  $("#modeSame").setAttribute("aria-selected", String(m === "same"));
+  $("#modeListen").setAttribute("aria-selected", String(m === "listen"));
+  const pool = quizPool();
+  const ok = pool.length >= 4;
+  $("#quizBody").hidden = !ok; $("#quizEmpty").hidden = ok;
+  if (!ok) {
+    $("#quizEmpty").innerHTML = `👂 <b>Listen &amp; find</b> needs sound for at least 4 letters${big() ? "" : " (the first column: ሀ ለ ሐ መ …)"}.<br><br>Ask a grown-up to press and hold the 🔒 button on the home screen and record their voice. For now, try <b>👀 Find the same</b>.`;
+    return;
+  }
+  next();
+}
+$("#modeSame").addEventListener("click", () => { sfx.tap(); quizToken++; setMode("same"); });
+$("#modeListen").addEventListener("click", () => { sfx.tap(); quizToken++; setMode("listen"); });
+
+function next() {
+  quizToken++; locked = false;
+  const pool = quizPool();
+  const n = big() ? 4 : 2;
+  let ans; do { ans = pick(pool); } while (pool.length > 1 && ans.ch === lastCh);
+  lastCh = ans.ch;
+  const clash = x => x.ch === ans.ch || (mode === "listen" && soundKey(x) === soundKey(ans));
+  // Big kids: half the time the wrong answers come from the same family (ሀ vs ሁ vs ሂ), which is the real skill at that age.
+  let cands = big() && Math.random() < .5 ? ans.fam.forms.map(ch => BY_CH[ch]).filter(x => !clash(x) && pool.includes(x)) : [];
+  const others = shuffle(cands).slice(0, n - 1);
+  for (const x of shuffle(pool)) {
+    if (others.length >= n - 1) break;
+    if (!clash(x) && !others.includes(x) && !others.some(y => mode === "listen" && soundKey(y) === soundKey(x))) others.push(x);
+  }
+  const opts = shuffle([ans, ...others]);
+  cur = ans;
+  $("#prompt").innerHTML = mode === "same"
+    ? `<div class="target f">${ans.ch}</div>`
+    : `<button class="listen-btn" id="listenBtn" aria-label="Listen again">👂</button>`;
+  if (mode === "listen") { $("#listenBtn").onclick = () => play(ans.ch); play(ans.ch); }
+  $("#choices").className = "choices n" + n;
+  $("#choices").innerHTML = opts.map(o => `<button class="choice f" data-ch="${o.ch}" aria-label="${o.ch}">${o.ch}</button>`).join("");
+  $("#encourage").textContent = "";
+}
+$("#choices").addEventListener("click", async e => {
+  const b = e.target.closest(".choice"); if (!b || locked || b.classList.contains("wrong")) return;
+  const my = quizToken;
+  if (b.dataset.ch === cur.ch) {
+    locked = true; b.classList.add("right"); sfx.yay(); confetti(); addStar(); streak++;
+    $("#encourage").innerHTML = `<span class="f">${pick(["ጎበዝ!", "በጣም ጥሩ!", "ጎበዝ! ⭐"])}</span>`;
+    await wait(500); if (my !== quizToken) return;
+    await play(cur.ch);
+    await wait(900); if (my !== quizToken) return;
+    if (streak % 5 === 0) { await party(); if (my !== quizToken) return; }
+    next();
+  } else {
+    b.classList.add("wrong"); sfx.oops();
+    $("#encourage").innerHTML = `<span class="f">እንደገና!</span> 💪`;
+    await wait(300); if (my === quizToken) play(b.dataset.ch); // hear what they tapped, so they learn from it
+  }
+});
+
+/* ================= Trace ================= */
+const INKS = ["#2fa36b", "#ef5350", "#4dabf7", "#9b5de5", "#ff922b"];
+let traceList = [], traceIdx = 0, inkColor = INKS[0], drawn = 0;
+function openTrace() {
+  traceList = big() ? ALL.map(x => x.ch) : BASES;
+  traceIdx = Math.min(store.get("trace_" + state.age, 0), traceList.length - 1);
+  $("#inkColors").innerHTML = INKS.map(c => `<button style="background:${c}" data-c="${c}" aria-label="Color" aria-pressed="${c === inkColor}"></button>`).join("");
+  show("trace"); sizeTrace(); drawGuide(); play(traceList[traceIdx]);
+}
+function sizeTrace() {
+  const w = Math.min(document.documentElement.clientWidth - 32, window.innerHeight * 0.6, 560);
+  const wrap = $("#traceWrap"); wrap.style.width = w + "px"; wrap.style.height = w + "px";
+  const dpr = window.devicePixelRatio || 1;
+  ["#guide", "#ink"].forEach(s => { const c = $(s); c.width = w * dpr; c.height = w * dpr; c.getContext("2d").setTransform(dpr, 0, 0, dpr, 0, 0); });
+}
+function drawGuide() {
+  const c = $("#guide"), g = c.getContext("2d"), w = c.clientWidth;
+  g.clearRect(0, 0, w, w);
+  g.fillStyle = "#ece6ff"; g.textAlign = "center"; g.textBaseline = "middle";
+  g.font = `700 ${w * 0.78}px "Noto Sans Ethiopic", "Abyssinica SIL", Nyala, Kefa, sans-serif`;
+  g.fillText(traceList[traceIdx], w / 2, w / 2 + w * 0.03);
+  $("#ink").getContext("2d").clearRect(0, 0, w, w); drawn = 0;
+  store.set("trace_" + state.age, traceIdx);
+}
+(() => {
+  const c = $("#ink"); let last = null;
+  const pos = e => { const r = c.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  c.addEventListener("pointerdown", e => { c.setPointerCapture(e.pointerId); last = pos(e); dot(last); });
+  c.addEventListener("pointermove", e => {
+    if (!last) return; const p = pos(e), g = c.getContext("2d");
+    g.strokeStyle = inkColor; g.lineWidth = c.clientWidth * 0.045; g.lineCap = "round"; g.lineJoin = "round";
+    g.beginPath(); g.moveTo(...last); g.lineTo(...p); g.stroke();
+    drawn += Math.hypot(p[0] - last[0], p[1] - last[1]); last = p;
+  });
+  const end = () => last = null;
+  c.addEventListener("pointerup", end); c.addEventListener("pointercancel", end);
+  function dot(p) { const g = c.getContext("2d"); g.fillStyle = inkColor; g.beginPath(); g.arc(p[0], p[1], c.clientWidth * 0.0225, 0, 7); g.fill(); }
+})();
+$("#inkColors").addEventListener("click", e => {
+  const b = e.target.closest("[data-c]"); if (!b) return; inkColor = b.dataset.c; sfx.tap();
+  document.querySelectorAll("#inkColors button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+});
+$("#traceClear").addEventListener("click", () => { sfx.tap(); drawGuide(); });
+$("#tracePrev").addEventListener("click", () => { sfx.tap(); traceIdx = (traceIdx - 1 + traceList.length) % traceList.length; drawGuide(); play(traceList[traceIdx]); });
+$("#traceNext").addEventListener("click", () => { sfx.tap(); traceIdx = (traceIdx + 1) % traceList.length; drawGuide(); play(traceList[traceIdx]); });
+$("#traceSay").addEventListener("click", () => play(traceList[traceIdx]));
+// No fake "accuracy" score. A star for having a go, then on to the next letter.
+$("#traceDone").addEventListener("click", async () => {
+  if (drawn < $("#ink").clientWidth * 0.5) { sfx.oops(); return; }
+  sfx.yay(); confetti(); addStar();
+  await wait(900); traceIdx = (traceIdx + 1) % traceList.length; drawGuide(); play(traceList[traceIdx]);
+});
+window.addEventListener("resize", () => { if ($("#trace").classList.contains("active")) { sizeTrace(); drawGuide(); } });
+
+/* ================= Parent: recording ================= */
+const REC_KEYS = FAMS.flatMap(f => [...f.forms, ...(f.word ? ["w:" + f.base] : [])]);
+let selKey = "ሀ", stream = null, recorder = null, recTimer = null;
+function openParent() { show("parent"); renderParent(); }
+function renderVoiceStatus() {
+  const el = $("#voiceStatus"); if (!el) return;
+  el.innerHTML = amVoice
+    ? `✅ This device has an Amharic voice (<i>${amVoice.name}</i>). Letters without a recording use it. Your recordings always come first.`
+    : `ℹ️ This device has <b>no Amharic voice</b>, so only your recordings make sound.`;
+  if ($("#home").classList.contains("active")) renderHome();
+}
+function renderParent() {
+  renderVoiceStatus();
+  $("#pGrid").innerHTML = FAMS.map(f =>
+    `<div class="p-fam">${f.forms.map(ch => `<button class="p-cell f ${recs.has(ch) ? "has" : ""} ${selKey === ch ? "sel" : ""}" data-k="${ch}">${ch}</button>`).join("")}` +
+    (f.word ? `<button class="p-cell word f ${recs.has("w:" + f.base) ? "has" : ""} ${selKey === "w:" + f.base ? "sel" : ""}" data-k="w:${f.base}" title="Picture word">${f.emoji}</button>`
+            : `<button class="p-cell empty-w" tabindex="-1" aria-hidden="true"></button>`) + `</div>`).join("");
+  const done = REC_KEYS.filter(k => recs.has(k)).length;
+  const firstCol = BASES.filter(b => recs.has(b)).length;
+  $("#progBar").style.width = (done / REC_KEYS.length * 100) + "%";
+  $("#progText").textContent = `${done} / ${REC_KEYS.length} recorded · first column: ${firstCol} / ${BASES.length}`;
+  showSel();
+}
+function showSel() {
+  const isWord = selKey.startsWith("w:");
+  const f = isWord ? FAMS.find(x => "w:" + x.base === selKey) : null;
+  $("#recChar").innerHTML = isWord ? `<span style="font-size:.5em">${f.emoji} ${f.word}</span>` : selKey;
+  $("#recPlay").disabled = $("#recDel").disabled = !recs.has(selKey);
+}
+$("#pGrid").addEventListener("click", e => {
+  const b = e.target.closest("[data-k]"); if (!b) return;
+  selKey = b.dataset.k;
+  document.querySelectorAll(".p-cell.sel").forEach(x => x.classList.remove("sel")); b.classList.add("sel");
+  showSel(); if (recs.has(selKey)) play(selKey);
+});
+async function getMic() {
+  if (stream) return stream;
+  stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+  return stream;
+}
+function releaseMic() { if (recorder && recorder.state === "recording") recorder.stop(); if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; } }
+$("#recBtn").addEventListener("click", async () => {
+  if (recorder && recorder.state === "recording") { recorder.stop(); return; }
+  if (!window.MediaRecorder || !navigator.mediaDevices) { $("#recMsg").textContent = "Recording isn't supported in this browser. Try Chrome or Safari."; return; }
+  let s; try { s = await getMic(); } catch { $("#recMsg").textContent = "Microphone blocked. Allow it in the browser settings (it also needs https)."; return; }
+  stopAudio();
+  const key = selKey, chunks = [];
+  recorder = new MediaRecorder(s);
+  recorder.ondataavailable = e => e.data.size && chunks.push(e.data);
+  recorder.onstop = async () => {
+    clearTimeout(recTimer); $("#recBtn").classList.remove("on"); $("#recBtn").textContent = "🎙 Record";
+    if (!chunks.length) return;
+    await saveRec(key, new Blob(chunks, { type: recorder.mimeType || "audio/webm" }));
+    $("#recMsg").innerHTML = `Saved <span class="f">${key.startsWith("w:") ? "word" : key}</span> ✓`;
+    advance();      // ready for the next letter straight away
+    play(key);      // ...while you hear the one you just recorded
+  };
+  recorder.start();
+  $("#recBtn").classList.add("on"); $("#recBtn").textContent = "⏹ Stop"; $("#recMsg").textContent = "Speak now…";
+  recTimer = setTimeout(() => recorder.state === "recording" && recorder.stop(), 2500);
+});
+function advance() {
+  // Next in reading order: down the first column first, then across each family
+  const order = [...BASES.filter(b => !recs.has(b)), ...REC_KEYS.filter(k => !recs.has(k))];
+  const i = REC_KEYS.indexOf(selKey);
+  const nextKey = order[0] || REC_KEYS[(i + 1) % REC_KEYS.length];
+  selKey = nextKey; renderParent();
+  const el = document.querySelector(`.p-cell[data-k="${CSS.escape(selKey)}"]`); if (el) el.scrollIntoView({ block: "nearest", behavior: "smooth" });
+}
+$("#recPlay").addEventListener("click", () => play(selKey));
+$("#recDel").addEventListener("click", async () => { await delRec(selKey); $("#recMsg").textContent = "Deleted"; renderParent(); });
+$("#recNext").addEventListener("click", () => { const i = REC_KEYS.indexOf(selKey); selKey = REC_KEYS[(i + 1) % REC_KEYS.length]; renderParent(); });
+$("#resetStars").addEventListener("click", () => { state.stars = 0; store.set("stars", 0); renderStars(); $("#backupMsg").textContent = "Stars reset."; });
+
+$("#exportBtn").addEventListener("click", async () => {
+  const items = {};
+  for (const [k, blob] of recs) items[k] = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(blob); });
+  const file = new Blob([JSON.stringify({ app: "fidel-fun", version: 1, items })], { type: "application/json" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = `fidel-recordings-${new Date().toISOString().slice(0, 10)}.json`;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  $("#backupMsg").textContent = `Saved ${recs.size} recordings.`;
+});
+$("#importFile").addEventListener("change", async e => {
+  const file = e.target.files[0]; if (!file) return;
+  try {
+    const data = JSON.parse(await file.text());
+    if (data.app !== "fidel-fun" || !data.items) throw new Error();
+    let n = 0;
+    for (const [k, d] of Object.entries(data.items)) {
+      if (!REC_KEYS.includes(k) || typeof d !== "string" || !d.startsWith("data:audio/")) continue;
+      await saveRec(k, await (await fetch(d)).blob()); n++;
+    }
+    $("#backupMsg").textContent = `Restored ${n} recordings ✓`; renderParent();
+  } catch { $("#backupMsg").textContent = "That doesn't look like a Fidel Fun backup file."; }
+  e.target.value = "";
+});
+
+/* ================= Boot ================= */
+updateMute(); renderStars(); renderHome();
+loadRecs().then(renderHome);
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
+})();
+</script>
+</body>
+</html>

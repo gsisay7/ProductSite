@@ -343,7 +343,8 @@ const CATS = {
     ask: it => ({ text: `Who says “${it.sound}”?`, speech: `Who says ${it.sound}?` }),
     choice: it => it.emoji
   },
-  memory: { title: "Match", emo: "🃏", color: "#ffc93c", special: true }
+  memory: { title: "Match", emo: "🃏", color: "#ffc93c", special: true },
+  fidel: { title: "Fidel", emo: "ሀ", color: "#2fa36b", link: "../fidel/" }
 };
 
 /* ================= Helpers ================= */
@@ -393,6 +394,7 @@ $("#homeGrid").addEventListener("click", e => {
   const b = e.target.closest("[data-cat]"); if (!b) return;
   sfx.tap();
   const k = b.dataset.cat;
+  if (CATS[k].link) { location.href = CATS[k].link; return; }
   if (CATS[k].special) { say("Let's find the matches!"); startMemory(); return; }
   openCategory(k);
 });
