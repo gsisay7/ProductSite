@@ -1,0 +1,14 @@
+{
+  "name": "Little Learners",
+  "short_name": "Learners",
+  "description": "Letters, numbers, colors, shapes, animals and a matching game for kids 2–6.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#fff8ec",
+  "theme_color": "#7c5cff",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

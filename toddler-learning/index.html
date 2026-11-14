@@ -1,0 +1,573 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#7c5cff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Little Learners</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<style>
+  :root {
+    --bg: #fff8ec;
+    --ink: #3a2e5c;
+    --muted: #8a7fa8;
+    --card: #ffffff;
+    --shadow: 0 6px 0 rgba(58, 46, 92, .15);
+    --radius: 28px;
+    --good: #2fbf71;
+    --purple: #7c5cff;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Comic Sans MS", "Chalkboard SE", "Comic Neue", ui-rounded, system-ui, sans-serif;
+    user-select: none; -webkit-user-select: none;
+    touch-action: manipulation;
+    overflow-x: hidden;
+  }
+  button {
+    font: inherit; color: inherit; border: 0; cursor: pointer;
+    background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow);
+    transition: transform .08s ease;
+  }
+  button:active { transform: translateY(4px) scale(.98); box-shadow: 0 2px 0 rgba(58,46,92,.15); }
+  button:focus-visible { outline: 5px solid var(--purple); outline-offset: 3px; }
+
+  .screen { display: none; min-height: 100vh; min-height: 100dvh; padding: 16px; padding-top: max(16px, env(safe-area-inset-top)); flex-direction: column; }
+  .screen.active { display: flex; }
+
+  /* ---------- Top bar ---------- */
+  .bar { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+  .bar h1 { flex: 1; margin: 0; font-size: clamp(26px, 6vw, 44px); text-align: center; }
+  .icon-btn { width: 64px; height: 64px; font-size: 32px; flex: none; display: grid; place-items: center; padding: 0; }
+  .stars { font-size: 26px; font-weight: bold; background: #fff3c4; border-radius: 999px; padding: 8px 16px; box-shadow: var(--shadow); white-space: nowrap; }
+
+  /* ---------- Home ---------- */
+  .home-title { text-align: center; margin: 8px 0 4px; font-size: clamp(36px, 9vw, 64px); letter-spacing: 1px; }
+  .home-title span:nth-child(odd) { color: #ff6b6b; } .home-title span:nth-child(3n) { color: #4dabf7; } .home-title span:nth-child(4n) { color: #2fbf71; }
+  .age-pick { display: flex; justify-content: center; gap: 12px; margin: 12px 0 20px; flex-wrap: wrap; }
+  .age-pick button { padding: 12px 22px; font-size: 22px; border: 4px solid transparent; }
+  .age-pick button[aria-pressed="true"] { border-color: var(--purple); background: #efe9ff; }
+  .grid-home { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 18px; max-width: 900px; width: 100%; margin: 0 auto; }
+  .cat { aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-size: clamp(22px, 4.5vw, 30px); font-weight: bold; color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.15); }
+  .cat .emo { font-size: clamp(54px, 13vw, 84px); text-shadow: none; line-height: 1; }
+
+  /* ---------- Tabs (Learn / Play) ---------- */
+  .tabs { display: flex; gap: 12px; justify-content: center; margin-bottom: 18px; }
+  .tabs button { padding: 12px 26px; font-size: 24px; border: 4px solid transparent; }
+  .tabs button[aria-selected="true"] { border-color: var(--purple); background: #efe9ff; }
+
+  /* ---------- Learn grid ---------- */
+  .grid-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 14px; max-width: 900px; width: 100%; margin: 0 auto; }
+  .tile { aspect-ratio: 1; display: grid; place-items: center; font-size: clamp(44px, 10vw, 64px); font-weight: bold; padding: 6px; }
+  .tile svg { width: 72%; height: 72%; }
+  .swatch { width: 74%; height: 74%; border-radius: 50%; border: 4px solid rgba(0,0,0,.12); }
+
+  /* ---------- Big card overlay ---------- */
+  .overlay { position: fixed; inset: 0; background: rgba(58,46,92,.45); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 10; }
+  .overlay.show { display: flex; }
+  .big { background: var(--card); border-radius: 40px; padding: 24px; width: min(560px, 100%); text-align: center; box-shadow: 0 10px 0 rgba(58,46,92,.2); animation: pop .35s cubic-bezier(.2,1.6,.4,1); }
+  .big .main { font-size: clamp(90px, 28vw, 170px); font-weight: bold; line-height: 1.05; }
+  .big .main svg { width: 60%; max-width: 220px; height: auto; }
+  .big .main .swatch { width: 180px; height: 180px; margin: 0 auto; }
+  .big .emoji { font-size: clamp(70px, 20vw, 120px); line-height: 1.1; }
+  .big .word { font-size: clamp(32px, 8vw, 52px); margin: 8px 0 16px; }
+  .big .row { display: flex; gap: 12px; justify-content: center; }
+  .big .row button { padding: 14px 24px; font-size: 28px; }
+  .count-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; font-size: clamp(34px, 8vw, 48px); max-width: 460px; margin: 8px auto 0; }
+  .count-grid span { transition: transform .2s; display: inline-block; }
+  .count-grid span.lit { transform: scale(1.35); }
+
+  /* ---------- Quiz ---------- */
+  .prompt { text-align: center; margin-bottom: 18px; }
+  .prompt .q { font-size: clamp(28px, 7vw, 46px); display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; }
+  .prompt .show { font-size: clamp(36px, 9vw, 56px); margin-top: 8px; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-width: 600px; margin-left: auto; margin-right: auto; }
+  .choices { display: grid; gap: 18px; max-width: 720px; width: 100%; margin: 0 auto; }
+  .choices.n2 { grid-template-columns: repeat(2, 1fr); }
+  .choices.n4 { grid-template-columns: repeat(2, 1fr); }
+  .choice { aspect-ratio: 1; display: grid; place-items: center; font-size: clamp(60px, 16vw, 110px); font-weight: bold; padding: 8px; }
+  .choice svg { width: 72%; height: 72%; }
+  .choice.right { background: #d9f7e6; animation: pop .4s; }
+  .choice.wrong { animation: wobble .45s; opacity: .45; }
+  .encourage { text-align: center; font-size: 28px; min-height: 40px; margin-top: 14px; color: var(--good); font-weight: bold; }
+
+  /* ---------- Memory ---------- */
+  .mem { display: grid; gap: 12px; max-width: 720px; width: 100%; margin: 0 auto; perspective: 800px; }
+  .card { aspect-ratio: 1; position: relative; padding: 0; background: transparent; box-shadow: none; }
+  .card:active { transform: none; }
+  .card .inner { position: absolute; inset: 0; transition: transform .4s; transform-style: preserve-3d; }
+  .card.flip .inner, .card.done .inner { transform: rotateY(180deg); }
+  .card .face { position: absolute; inset: 0; border-radius: 22px; display: grid; place-items: center; backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: var(--shadow); }
+  .card .back { background: repeating-linear-gradient(45deg, #9f86ff, #9f86ff 12px, #8a6cff 12px, #8a6cff 24px); font-size: 40px; }
+  .card .front { background: #fff; transform: rotateY(180deg); font-size: clamp(40px, 11vw, 72px); }
+  .card.done .front { background: #d9f7e6; }
+
+  /* ---------- Celebrate ---------- */
+  .confetti { position: fixed; top: -20px; width: 14px; height: 18px; z-index: 20; pointer-events: none; animation: fall 1.6s ease-in forwards; border-radius: 3px; }
+  .party { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; flex-direction: column; z-index: 15; background: rgba(255,248,236,.92); font-size: clamp(36px, 9vw, 64px); text-align: center; }
+  .party.show { display: flex; }
+  .party .trophy { font-size: clamp(110px, 30vw, 180px); animation: pop .5s cubic-bezier(.2,1.6,.4,1); }
+
+  .parent-note { text-align: center; color: var(--muted); font-size: 15px; margin-top: auto; padding-top: 24px; font-family: system-ui, sans-serif; }
+
+  @keyframes pop { 0% { transform: scale(.5); } 100% { transform: scale(1); } }
+  @keyframes wobble { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-12px); } 40% { transform: translateX(12px); } 60% { transform: translateX(-8px); } 80% { transform: translateX(8px); } }
+  @keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .confetti { display: none; }
+  }
+  @media (min-width: 700px) {
+    .choices.n4 { grid-template-columns: repeat(4, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ HOME ============ -->
+<section class="screen active" id="home">
+  <div class="bar">
+    <button class="icon-btn" id="muteBtn" aria-label="Sound on">🔊</button>
+    <div style="flex:1"></div>
+    <div class="stars" aria-label="Stars earned">⭐ <span class="starCount">0</span></div>
+  </div>
+  <h1 class="home-title" aria-label="Little Learners"><span>L</span><span>i</span><span>t</span><span>t</span><span>l</span><span>e</span> <span>L</span><span>e</span><span>a</span><span>r</span><span>n</span><span>e</span><span>r</span><span>s</span></h1>
+  <div class="age-pick" role="group" aria-label="Choose level">
+    <button data-age="little" aria-pressed="true">🐣 Little (2–3)</button>
+    <button data-age="big" aria-pressed="false">🦁 Big (4–6)</button>
+  </div>
+  <div class="grid-home" id="homeGrid"></div>
+  <p class="parent-note">For grown-ups: “Little” uses fewer items and 2 choices. “Big” adds more items and 4 choices.<br>Best enjoyed together — short sessions, lots of talking about what you see.</p>
+</section>
+
+<!-- ============ CATEGORY (Learn / Play) ============ -->
+<section class="screen" id="category">
+  <div class="bar">
+    <button class="icon-btn" data-back aria-label="Back">⬅️</button>
+    <h1 id="catTitle">ABC</h1>
+    <div class="stars">⭐ <span class="starCount">0</span></div>
+  </div>
+  <div class="tabs" role="tablist">
+    <button role="tab" id="tabLearn" aria-selected="true">👀 Learn</button>
+    <button role="tab" id="tabPlay" aria-selected="false">⭐ Play</button>
+  </div>
+  <div id="learnPane"><div class="grid-items" id="learnGrid"></div></div>
+  <div id="playPane" hidden>
+    <div class="prompt">
+      <div class="q"><span id="qText"></span><button class="icon-btn" id="replayBtn" aria-label="Say it again">🔊</button></div>
+      <div class="show" id="qShow"></div>
+    </div>
+    <div class="choices" id="choices"></div>
+    <div class="encourage" id="encourage" aria-live="polite"></div>
+  </div>
+</section>
+
+<!-- ============ MEMORY ============ -->
+<section class="screen" id="memory">
+  <div class="bar">
+    <button class="icon-btn" data-back aria-label="Back">⬅️</button>
+    <h1>Match!</h1>
+    <button class="icon-btn" id="memRestart" aria-label="New game">🔄</button>
+  </div>
+  <div class="mem" id="memGrid"></div>
+  <div class="encourage" id="memMsg" aria-live="polite"></div>
+</section>
+
+<!-- ============ OVERLAYS ============ -->
+<div class="overlay" id="overlay" role="dialog" aria-modal="true">
+  <div class="big" id="bigCard"></div>
+</div>
+<div class="party" id="party"><div class="trophy">🏆</div><div>Amazing!</div></div>
+
+<script>
+(() => {
+"use strict";
+
+/* ================= Storage (safe) ================= */
+const store = {
+  get(k, d) { try { const v = localStorage.getItem("ll_" + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem("ll_" + k, JSON.stringify(v)); } catch {} }
+};
+
+const state = {
+  age: store.get("age", "little"),
+  muted: store.get("muted", false),
+  stars: store.get("stars", 0),
+  cat: null,
+  streak: 0
+};
+
+/* ================= Sound ================= */
+let voice = null;
+function pickVoice() {
+  if (!("speechSynthesis" in window)) return;
+  const vs = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang));
+  const pref = ["Samantha", "Google US English", "Karen", "Moira", "Microsoft Aria", "Microsoft Jenny", "Microsoft Zira"];
+  voice = pref.map(n => vs.find(v => v.name.includes(n))).find(Boolean) || vs.find(v => /en-US/i.test(v.lang)) || vs[0] || null;
+}
+if ("speechSynthesis" in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+
+function say(text, { interrupt = true, onend } = {}) {
+  if (state.muted || !("speechSynthesis" in window)) { if (onend) setTimeout(onend, 300); return; }
+  if (interrupt) speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  if (voice) u.voice = voice;
+  u.rate = 0.85; u.pitch = 1.2;
+  if (onend) u.onend = onend;
+  speechSynthesis.speak(u);
+}
+
+let actx = null;
+function tone(freqs, dur = 0.12, type = "sine") {
+  if (state.muted) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === "suspended") actx.resume();
+    freqs.forEach((f, i) => {
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = type; o.frequency.value = f;
+      const t = actx.currentTime + i * dur;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.25, t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur * 1.6);
+      o.connect(g).connect(actx.destination);
+      o.start(t); o.stop(t + dur * 1.8);
+    });
+  } catch {}
+}
+const sfx = {
+  tap: () => tone([660], 0.06, "triangle"),
+  yay: () => tone([523, 659, 784, 1047], 0.11),
+  oops: () => tone([330, 262], 0.12, "triangle"),
+  flip: () => tone([880], 0.05, "triangle")
+};
+
+/* ================= Content ================= */
+const shapeSVG = {
+  circle:    '<circle cx="50" cy="50" r="42"/>',
+  square:    '<rect x="10" y="10" width="80" height="80" rx="4"/>',
+  triangle:  '<polygon points="50,8 94,90 6,90"/>',
+  star:      '<polygon points="50,5 61,38 96,38 68,59 79,93 50,72 21,93 32,59 4,38 39,38"/>',
+  heart:     '<path d="M50 90 C 10 60, 2 35, 22 18 C 36 7, 50 18, 50 28 C 50 18, 64 7, 78 18 C 98 35, 90 60, 50 90 Z"/>',
+  rectangle: '<rect x="4" y="24" width="92" height="52" rx="4"/>',
+  oval:      '<ellipse cx="50" cy="50" rx="45" ry="30"/>',
+  diamond:   '<polygon points="50,4 92,50 50,96 8,50"/>'
+};
+const shapeColor = { circle: "#ff6b6b", square: "#4dabf7", triangle: "#2fbf71", star: "#ffc93c", heart: "#ff6bb5", rectangle: "#9f86ff", oval: "#ff9f43", diamond: "#20c997" };
+const svg = (id, fill = shapeColor[id]) => `<svg viewBox="0 0 100 100" aria-hidden="true"><g fill="${fill}" stroke="rgba(0,0,0,.15)" stroke-width="3">${shapeSVG[id]}</g></svg>`;
+
+const LETTERS = [
+  ["A","Apple","🍎"],["B","Ball","⚽"],["C","Cat","🐱"],["D","Dog","🐶"],["E","Elephant","🐘"],["F","Fish","🐟"],
+  ["G","Grapes","🍇"],["H","House","🏠"],["I","Ice cream","🍦"],["J","Juice","🧃"],["K","Kite","🪁"],["L","Lion","🦁"],
+  ["M","Moon","🌙"],["N","Nose","👃"],["O","Orange","🍊"],["P","Pig","🐷"],["Q","Queen","👸"],["R","Rainbow","🌈"],
+  ["S","Sun","☀️"],["T","Tree","🌳"],["U","Umbrella","☂️"],["V","Violin","🎻"],["W","Whale","🐳"],["X","Fox","🦊"],
+  ["Y","Yo-yo","🪀"],["Z","Zebra","🦓"]
+].map(([id, word, emoji]) => ({ id, word, emoji }));
+
+const COUNT_THINGS = ["🍎","🐥","⭐","🍓","🐟","🎈","🦋","🚗","🌸","🍪"];
+const numbers = max => Array.from({ length: max }, (_, i) => ({ id: i + 1, word: String(i + 1), emoji: COUNT_THINGS[i % COUNT_THINGS.length] }));
+
+const COLORS = [
+  ["red","#ff4d4d"],["blue","#3b8cff"],["yellow","#ffd43b"],["green","#2fbf71"],["orange","#ff922b"],["purple","#9b5de5"],
+  ["pink","#ff8fc7"],["brown","#8d5a3b"],["black","#222"],["white","#fff"]
+].map(([id, hex]) => ({ id, word: id, hex }));
+
+const SHAPES = ["circle","square","triangle","star","heart","rectangle","oval","diamond"].map(id => ({ id, word: id }));
+
+const ANIMALS = [
+  ["cow","🐄","Moo"],["dog","🐕","Woof woof"],["cat","🐈","Meow"],["duck","🦆","Quack quack"],["pig","🐖","Oink oink"],
+  ["sheep","🐑","Baa"],["horse","🐎","Neigh"],["lion","🦁","Roar"],["frog","🐸","Ribbit"],["owl","🦉","Hoo hoo"],
+  ["chicken","🐔","Cluck cluck"],["bee","🐝","Buzz"]
+].map(([id, emoji, sound]) => ({ id, word: id, emoji, sound }));
+
+const big = () => state.age === "big";
+const swatch = hex => `<div class="swatch" style="background:${hex}"></div>`;
+
+const CATS = {
+  letters: {
+    title: "ABC", emo: "🔤", color: "#ff6b6b",
+    items: () => LETTERS,
+    tile: it => it.id,
+    card: it => `<div class="main">${it.id}<span style="font-size:.55em">${it.id.toLowerCase()}</span></div><div class="emoji">${it.emoji}</div><div class="word">${it.word}</div>`,
+    speak: it => it.id === "X" ? `X. Fox ends with X.` : `${it.id}. ${it.id} is for ${it.word}.`,
+    // Little ones: start with the first 10 letters so the quiz isn't overwhelming
+    quizPool: () => big() ? LETTERS : LETTERS.slice(0, 10),
+    ask: it => ({ text: `Find the letter ${it.id}`, speech: `Can you find the letter ${it.id}?` }),
+    choice: it => it.id
+  },
+  numbers: {
+    title: "123", emo: "🔢", color: "#4dabf7",
+    items: () => numbers(big() ? 20 : 10),
+    tile: it => it.id,
+    card: it => `<div class="main">${it.id}</div><div class="count-grid">${Array.from({ length: it.id }, () => `<span>${it.emoji}</span>`).join("")}</div><div class="word"></div>`,
+    speak: null, // custom counting animation
+    quizPool: () => numbers(big() ? 10 : 5),
+    ask: it => ({ text: `How many?`, speech: `How many can you count?`, show: Array.from({ length: it.id }, () => `<span>${it.emoji}</span>`).join("") }),
+    choice: it => it.id
+  },
+  colors: {
+    title: "Colors", emo: "🎨", color: "#9b5de5",
+    items: () => big() ? COLORS : COLORS.slice(0, 6),
+    tile: it => swatch(it.hex),
+    card: it => `<div class="main">${swatch(it.hex)}</div><div class="word">${it.word}</div>`,
+    speak: it => `${it.word}!`,
+    quizPool: () => big() ? COLORS : COLORS.slice(0, 6),
+    ask: it => ({ text: `Tap ${it.word}`, speech: `Can you find ${it.word}?` }),
+    choice: it => swatch(it.hex)
+  },
+  shapes: {
+    title: "Shapes", emo: "🔺", color: "#2fbf71",
+    items: () => big() ? SHAPES : SHAPES.slice(0, 5),
+    tile: it => svg(it.id),
+    card: it => `<div class="main">${svg(it.id)}</div><div class="word">${it.word}</div>`,
+    speak: it => `${it.word}!`,
+    quizPool: () => big() ? SHAPES : SHAPES.slice(0, 5),
+    ask: it => ({ text: `Find the ${it.word}`, speech: `Where is the ${it.word}?` }),
+    // Same colour for every choice, so the child must look at the shape, not memorise "blue = square"
+    choice: it => svg(it.id, "#7c5cff")
+  },
+  animals: {
+    title: "Animals", emo: "🐮", color: "#ff922b",
+    items: () => ANIMALS,
+    tile: it => it.emoji,
+    card: it => `<div class="main" style="font-size:clamp(110px,32vw,190px)">${it.emoji}</div><div class="word">${it.word}<br><b>“${it.sound}!”</b></div>`,
+    speak: it => `The ${it.word} says ${it.sound}!`,
+    quizPool: () => big() ? ANIMALS : ANIMALS.slice(0, 7),
+    ask: it => ({ text: `Who says “${it.sound}”?`, speech: `Who says ${it.sound}?` }),
+    choice: it => it.emoji
+  },
+  memory: { title: "Match", emo: "🃏", color: "#ffc93c", special: true }
+};
+
+/* ================= Helpers ================= */
+const $ = s => document.querySelector(s);
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
+function show(id) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.toggle("active", s.id === id));
+  window.scrollTo(0, 0);
+}
+function renderStars() { document.querySelectorAll(".starCount").forEach(e => e.textContent = state.stars); }
+
+function confetti(n = 36) {
+  const colors = ["#ff6b6b","#ffc93c","#2fbf71","#4dabf7","#9b5de5","#ff8fc7"];
+  for (let i = 0; i < n; i++) {
+    const c = document.createElement("div");
+    c.className = "confetti";
+    c.style.left = Math.random() * 100 + "vw";
+    c.style.background = pick(colors);
+    c.style.animationDelay = Math.random() * 0.3 + "s";
+    c.style.animationDuration = 1.2 + Math.random() * 0.8 + "s";
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 2400);
+  }
+}
+async function party(text = "Amazing!") {
+  $("#party").lastElementChild.textContent = text;
+  $("#party").classList.add("show");
+  confetti(70); sfx.yay();
+  say(text + " You are a superstar!");
+  await wait(2400);
+  $("#party").classList.remove("show");
+}
+function addStar() {
+  state.stars++; store.set("stars", state.stars); renderStars();
+}
+
+/* ================= Home ================= */
+function renderHome() {
+  $("#homeGrid").innerHTML = Object.entries(CATS).map(([k, c]) =>
+    `<button class="cat" data-cat="${k}" style="background:${c.color}"><span class="emo">${c.emo}</span>${c.title}</button>`).join("");
+  document.querySelectorAll(".age-pick button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.age === state.age)));
+}
+$("#homeGrid").addEventListener("click", e => {
+  const b = e.target.closest("[data-cat]"); if (!b) return;
+  sfx.tap();
+  const k = b.dataset.cat;
+  if (CATS[k].special) { say("Let's find the matches!"); startMemory(); return; }
+  openCategory(k);
+});
+document.querySelector(".age-pick").addEventListener("click", e => {
+  const b = e.target.closest("[data-age]"); if (!b) return;
+  state.age = b.dataset.age; store.set("age", state.age); sfx.tap(); renderHome();
+  say(state.age === "big" ? "Big kid mode!" : "Little kid mode!");
+});
+$("#muteBtn").addEventListener("click", () => {
+  state.muted = !state.muted; store.set("muted", state.muted);
+  if (state.muted && "speechSynthesis" in window) speechSynthesis.cancel();
+  updateMute(); sfx.tap();
+});
+function updateMute() { $("#muteBtn").textContent = state.muted ? "🔇" : "🔊"; $("#muteBtn").setAttribute("aria-label", state.muted ? "Sound off" : "Sound on"); }
+document.querySelectorAll("[data-back]").forEach(b => b.addEventListener("click", () => {
+  sfx.tap(); quizToken++; if ("speechSynthesis" in window) speechSynthesis.cancel(); show("home");
+}));
+
+/* ================= Category: Learn ================= */
+function openCategory(k) {
+  state.cat = k;
+  const c = CATS[k];
+  $("#catTitle").textContent = c.title;
+  $("#learnGrid").innerHTML = c.items().map((it, i) => `<button class="tile" data-i="${i}" aria-label="${it.word}">${c.tile(it)}</button>`).join("");
+  setTab("learn");
+  show("category");
+  say(c.title === "123" ? "Numbers!" : c.title + "!");
+}
+function setTab(t) {
+  $("#tabLearn").setAttribute("aria-selected", String(t === "learn"));
+  $("#tabPlay").setAttribute("aria-selected", String(t === "play"));
+  $("#learnPane").hidden = t !== "learn";
+  $("#playPane").hidden = t !== "play";
+  if (t === "play") startQuiz(); else quizToken++;
+}
+$("#tabLearn").addEventListener("click", () => { sfx.tap(); setTab("learn"); });
+$("#tabPlay").addEventListener("click", () => { sfx.tap(); setTab("play"); });
+
+$("#learnGrid").addEventListener("click", e => {
+  const b = e.target.closest("[data-i]"); if (!b) return;
+  sfx.tap();
+  const c = CATS[state.cat], it = c.items()[+b.dataset.i];
+  $("#bigCard").innerHTML = c.card(it) + `<div class="row"><button id="again" aria-label="Say again">🔊</button><button id="close" aria-label="Close">✅</button></div>`;
+  $("#overlay").classList.add("show");
+  const speakIt = () => state.cat === "numbers" ? countAloud(it.id) : say(c.speak(it));
+  speakIt();
+  $("#again").onclick = () => { sfx.tap(); speakIt(); };
+  $("#close").onclick = closeCard;
+});
+let countToken = 0;
+async function countAloud(n) {
+  const my = ++countToken;
+  const spans = [...document.querySelectorAll(".count-grid span")];
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+  for (let i = 0; i < n; i++) {
+    if (my !== countToken) return;
+    spans.forEach(s => s.classList.remove("lit"));
+    spans[i].classList.add("lit");
+    say(String(i + 1), { interrupt: false });
+    sfx.flip();
+    await wait(n > 10 ? 520 : 750);
+  }
+  if (my !== countToken) return;
+  spans.forEach(s => s.classList.remove("lit"));
+  say(`${n}!`, { interrupt: false });
+}
+function closeCard() {
+  sfx.tap(); countToken++;
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+  $("#overlay").classList.remove("show");
+}
+$("#overlay").addEventListener("click", e => { if (e.target.id === "overlay") closeCard(); });
+
+/* ================= Category: Play (quiz) ================= */
+let quizToken = 0, current = null, lastId = null, locked = false;
+function startQuiz() { state.streak = 0; nextQuestion(); }
+
+function nextQuestion() {
+  const my = ++quizToken;
+  const c = CATS[state.cat];
+  const pool = c.quizPool();
+  const n = big() ? 4 : 2;
+  let answer; do { answer = pick(pool); } while (pool.length > 1 && answer.id === lastId);
+  lastId = answer.id;
+  const others = shuffle(pool.filter(x => x.id !== answer.id)).slice(0, n - 1);
+  const opts = shuffle([answer, ...others]);
+  const q = c.ask(answer);
+  current = { answer, q, my };
+  locked = false;
+  $("#qText").textContent = q.text;
+  $("#qShow").innerHTML = q.show || "";
+  $("#encourage").textContent = "";
+  $("#choices").className = "choices n" + n;
+  $("#choices").innerHTML = opts.map(o => `<button class="choice" data-id="${o.id}" aria-label="${o.word}">${c.choice(o)}</button>`).join("");
+  say(q.speech);
+}
+$("#replayBtn").addEventListener("click", () => { if (current) say(current.q.speech); });
+
+$("#choices").addEventListener("click", async e => {
+  const b = e.target.closest(".choice"); if (!b || locked || b.classList.contains("wrong")) return;
+  const my = quizToken;
+  const c = CATS[state.cat];
+  if (String(b.dataset.id) === String(current.answer.id)) {
+    locked = true;
+    b.classList.add("right"); sfx.yay(); confetti(); addStar(); state.streak++;
+    const cheers = ["Yay!", "Great job!", "You did it!", "Wonderful!", "Super!", "Hooray!"];
+    const cheer = pick(cheers);
+    $("#encourage").textContent = cheer + " ⭐";
+    const extra = state.cat === "animals" ? ` The ${current.answer.word} says ${current.answer.sound}!` :
+                  state.cat === "numbers" ? ` ${current.answer.id}!` :
+                  state.cat === "letters" ? ` ${current.answer.id} is for ${current.answer.word}!` : "";
+    say(cheer + extra);
+    await wait(1800);
+    if (my !== quizToken) return;
+    if (state.streak % 5 === 0) { await party("5 stars!"); if (my !== quizToken) return; }
+    nextQuestion();
+  } else {
+    // Gentle, no penalty — just try again
+    b.classList.add("wrong"); sfx.oops();
+    const name = state.cat === "numbers" ? b.dataset.id : (c.quizPool().find(x => String(x.id) === b.dataset.id) || {}).word;
+    $("#encourage").textContent = "Try again! 💪";
+    say(`That's ${name}. Try again!`);
+  }
+});
+
+/* ================= Memory match ================= */
+const MEM_FACES = ["🐶","🐱","🐸","🦁","🐷","🐵","🐰","🐼","🦊","🐯"];
+let mem = { open: [], matched: 0, pairs: 0, busy: false, moves: 0 };
+function startMemory() {
+  const pairs = big() ? 6 : 3;
+  const faces = shuffle(MEM_FACES).slice(0, pairs);
+  const deck = shuffle([...faces, ...faces]);
+  mem = { open: [], matched: 0, pairs, busy: false, moves: 0 };
+  const cols = big() ? 4 : 3;
+  $("#memGrid").style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+  $("#memGrid").innerHTML = deck.map((f, i) =>
+    `<button class="card" data-f="${f}" aria-label="Card ${i + 1}"><div class="inner"><div class="face back">❓</div><div class="face front">${f}</div></div></button>`).join("");
+  $("#memMsg").textContent = "";
+  show("memory");
+}
+$("#memRestart").addEventListener("click", () => { sfx.tap(); startMemory(); });
+$("#memGrid").addEventListener("click", async e => {
+  const card = e.target.closest(".card");
+  if (!card || mem.busy || card.classList.contains("flip") || card.classList.contains("done")) return;
+  sfx.flip();
+  card.classList.add("flip");
+  mem.open.push(card);
+  if (mem.open.length < 2) return;
+  mem.busy = true; mem.moves++;
+  const [a, b] = mem.open;
+  if (a.dataset.f === b.dataset.f) {
+    await wait(350);
+    a.classList.add("done"); b.classList.add("done");
+    sfx.yay(); addStar(); mem.matched++;
+    $("#memMsg").textContent = "A match! ⭐";
+    say("A match!");
+    mem.open = []; mem.busy = false;
+    if (mem.matched === mem.pairs) {
+      await wait(900);
+      await party("You matched them all!");
+      startMemory();
+    }
+  } else {
+    await wait(1100);
+    a.classList.remove("flip"); b.classList.remove("flip");
+    mem.open = []; mem.busy = false;
+  }
+});
+
+/* ================= Boot ================= */
+renderHome(); renderStars(); updateMute();
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+})();
+</script>
+</body>
+</html>
